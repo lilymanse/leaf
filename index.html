@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>줄기와 잎 톡톡! 중1 수학 줄기와 잎 그림 제작 & 모아보기</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pretendard + Noto Sans KR + Jua 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- html2canvas (이미지 저장용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', '"Noto Sans KR"', 'sans-serif'],
+            display: ['"Jua"', '"Pretendard"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      background-color: #F4F8F6;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .font-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+    }
+
+    /* 줄기와 잎 타이핑 입력창 스타일 */
+    .sl-input {
+      background: transparent;
+      border-radius: 10px;
+      transition: background-color 0.15s, box-shadow 0.15s;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.14em;
+    }
+    .sl-input:hover {
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+    .sl-input:focus {
+      outline: none;
+      background-color: #ECFDF5;
+      box-shadow: inset 0 0 0 2px #34D399;
+    }
+
+    .sl-stem-input {
+      background: transparent;
+      border-radius: 10px;
+      transition: background-color 0.15s, box-shadow 0.15s;
+      font-variant-numeric: tabular-nums;
+    }
+    .sl-stem-input:hover {
+      background-color: rgba(14, 165, 233, 0.08);
+    }
+    .sl-stem-input:focus {
+      outline: none;
+      background-color: #EFF6FF;
+      box-shadow: inset 0 0 0 2px #38BDF8;
+    }
+
+    .sl-group-input {
+      background: transparent;
+      border: 1.5px dashed transparent;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .sl-group-input:hover {
+      border-color: #94A3B8;
+      background-color: rgba(255, 255, 255, 0.7);
+    }
+    .sl-group-input:focus {
+      outline: none;
+      border-style: solid;
+      border-color: #10B981;
+      background-color: #FFFFFF;
+    }
+
+    /* 잎 숫자 표시용 */
+    .leaf-display {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.18em;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.22s ease-out forwards; }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. 상단 헤더 & 네비게이션 ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 로고 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-white shadow-sm text-xl">
+          🌿
+        </div>
+        <div>
+          <h1 class="font-title text-xl sm:text-2xl text-slate-800 leading-tight">
+            줄기와 잎 <span class="text-emerald-600">톡톡!</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 -mt-0.5">중1 수학 · 한쪽/양쪽 줄기와 잎 그림 제작 & 모아보기</p>
+        </div>
+      </div>
+
+      <!-- 메인 탭 전환 (제작하기 / 모아보기) -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 order-3 sm:order-2 w-full sm:w-auto">
+        <button id="nav-btn-editor" type="button" class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5">
+          <span>✏️</span><span>줄기와 잎 그리기</span>
+        </button>
+        <button id="nav-btn-gallery" type="button" class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <span>🖼️</span><span>제출 작품 모아보기</span>
+          <span id="nav-gallery-count" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">0</span>
+        </button>
+      </nav>
+
+      <!-- 우측: 연결 상태 & 빠른 제출 -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <span id="sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label">로컬 저장 모드</span>
+        </span>
+        <button id="btn-header-submit" type="button" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+          <span>📮</span><span>제출하기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. 제작 화면 (학생용 에디터) ==================== -->
+  <main id="view-editor" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5 animate-fade-up">
+
+    <!-- 상단 컨트롤 카드: 유형 선택 + 예시 불러오기 -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- 한쪽 / 양쪽 선택 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs sm:text-sm font-bold text-slate-600 mr-1">그림 종류 선택:</span>
+        <button id="btn-type-single" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-emerald-100 text-emerald-800 border-2 border-emerald-400 flex items-center gap-1.5">
+          <span>🌱</span><span>한쪽 줄기와 잎 그림</span>
+        </button>
+        <button id="btn-type-double" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 border-2 border-transparent hover:bg-slate-200 flex items-center gap-1.5">
+          <span>🌿</span><span>양쪽 줄기와 잎 그림</span>
+        </button>
+      </div>
+
+      <!-- 예시 & 초기화 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-400">수업 예시:</span>
+        <button id="btn-preset-single" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+          📝 수학 점수 (한쪽)
+        </button>
+        <button id="btn-preset-double" type="button" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">
+          🏃 1반 vs 2반 턱걸이 (양쪽)
+        </button>
+        <button id="btn-reset-editor" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition">
+          🗑️ 비우기
+        </button>
+      </div>
+    </div>
+
+    <!-- 메인 12컬럼 영역 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 좌측(4칸): 기본 정보 입력 (제목, 단위, 학급/작성자, 범례, 도구) -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <h2 class="font-title text-lg sm:text-xl text-slate-800 flex items-center gap-1.5">
+            <span>📌</span><span>기본 정보 입력</span>
+          </h2>
+
+          <div class="space-y-3">
+            <!-- 학급 & 작성자 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">학급</label>
+                <input id="input-class-name" type="text" value="1-1" placeholder="예: 1-1"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">작성자 (이름/모둠)</label>
+                <input id="input-author" type="text" placeholder="예: 김민수 / 2모둠"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+            </div>
+
+            <!-- 제목 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">줄기와 잎 그림 제목</label>
+              <input id="input-title" type="text" placeholder="예: 우리 반 학생들의 수학 점수"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            </div>
+
+            <!-- 단위 & 범례 -->
+            <div class="grid grid-cols-12 gap-2.5">
+              <div class="col-span-5">
+                <label class="block text-xs font-bold text-slate-600 mb-1">단위</label>
+                <input id="input-unit" type="text" placeholder="예: 점, cm, 회"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <div class="col-span-7">
+                <label class="block text-xs font-bold text-slate-600 mb-1">범례 (비우면 자동 생성)</label>
+                <input id="input-legend" type="text" placeholder="예: 6|2는 62점"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+            </div>
+
+            <!-- 색상 테마 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">표지 색상 테마</label>
+              <div class="flex items-center gap-2" id="theme-picker">
+                <button data-theme="emerald" type="button" class="theme-dot w-7 h-7 rounded-full bg-emerald-400 border-2 border-slate-800 ring-2 ring-offset-1 ring-emerald-300 transition"></button>
+                <button data-theme="sky" type="button" class="theme-dot w-7 h-7 rounded-full bg-sky-400 border-2 border-transparent transition"></button>
+                <button data-theme="amber" type="button" class="theme-dot w-7 h-7 rounded-full bg-amber-400 border-2 border-transparent transition"></button>
+                <button data-theme="rose" type="button" class="theme-dot w-7 h-7 rounded-full bg-rose-400 border-2 border-transparent transition"></button>
+                <button data-theme="violet" type="button" class="theme-dot w-7 h-7 rounded-full bg-violet-400 border-2 border-transparent transition"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 실시간 자료 개수 요약 -->
+          <div id="live-count-box" class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-center"></div>
+        </div>
+
+        <!-- 교과서 작성 팁 & 도우미 -->
+        <div class="bg-emerald-50/80 rounded-3xl p-4 border border-emerald-200/80 text-xs text-emerald-950 space-y-2">
+          <div class="font-bold text-sm flex items-center gap-1.5">
+            <span>💡</span><span>줄기와 잎 그림 작성 팁</span>
+          </div>
+          <ul class="space-y-1.5 text-emerald-900/90 leading-relaxed list-disc pl-4">
+            <li>잎을 입력할 때는 <b>띄어쓰기</b>로 숫자를 구분해 타이핑하세요. (예: <code class="bg-white px-1.5 py-0.5 rounded font-mono">1 3 5 5 8</code>)</li>
+            <li>같은 자료가 여러 개 있으면 <b>중복된 횟수만큼</b> 모두 써야 합니다.</li>
+            <li><b>양쪽 줄기와 잎 그림</b>에서는 왼쪽 잎도 <b>가운데 줄기에 가까운 쪽부터</b> 작은 수가 오도록 배치해요!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 우측(8칸): 직접 타이핑하는 줄기와 잎 그림 캔버스 카드 -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- 편집 도구 바 -->
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-add-row" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition">
+              + 줄기 행 추가
+            </button>
+            <button id="btn-sort-leaves" type="button" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+              🔢 잎 크기순 자동 정렬
+            </button>
+            <button id="btn-sort-stems" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              ↕️ 줄기 오름차순 정렬
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-download-png" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              🖼️ 이미지 저장
+            </button>
+            <button id="btn-main-submit" type="button" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold shadow-xs transition">
+              📮 완성본 제출하기
+            </button>
+          </div>
+        </div>
+
+        <!-- 실제 줄기와 잎 그림 편집 보드 (캡처 대상) -->
+        <div id="plot-capture-area" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-200 shadow-md transition-colors">
+          <!-- 상단 제목 & 단위/범례 헤더 -->
+          <div class="mb-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="board-class-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">1-1반</span>
+              <span id="board-unit-badge" class="text-xs font-bold text-slate-500">(단위: 점)</span>
+            </div>
+            <h2 id="board-title-display" class="font-title text-2xl sm:text-3xl text-center text-slate-800 break-keep">
+              우리 반 학생들의 수학 점수
+            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs sm:text-sm">
+              <span id="board-author-display" class="font-semibold text-slate-500">작성자: 홍길동</span>
+              <span id="board-legend-display" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
+                (예: 6 | 2는 62점)
+              </span>
+            </div>
+          </div>
+
+          <!-- 줄기와 잎 기본 틀 테이블 (직접 타이핑 가능) -->
+          <div class="overflow-x-auto">
+            <div id="stem-leaf-editor-board" class="min-w-[300px]"></div>
+          </div>
+
+          <!-- 하단 안내 -->
+          <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>각 칸을 클릭해 숫자를 직접 타이핑하세요 (Enter로 다음 줄 이동)</span>
+            <span id="board-mode-label" class="font-semibold">한쪽 줄기와 잎 그림</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. 제출 작품 모아보기 갤러리 ==================== -->
+  <section id="view-gallery" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-6 space-y-5 animate-fade-up">
+    <!-- 상단 헤더 카드 -->
+    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">학급 모아보기</span>
+          <span id="gallery-total-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">제출 0건</span>
+        </div>
+        <h2 class="font-title text-2xl sm:text-3xl text-slate-800 mt-1">🖼️ 제출된 줄기와 잎 그림 모아보기</h2>
+        <p class="text-xs sm:text-sm text-slate-500">학생들이 제출한 줄기와 잎 그림을 한눈에 비교하고, 카드를 클릭해 크게 띄워 함께 분석해 보세요.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-seed-samples" type="button" class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition">
+          ✨ 예시 제출물 3개 채우기
+        </button>
+        <button id="btn-back-editor" type="button" class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          ← 새로 그리기
+        </button>
+      </div>
+    </div>
+
+    <!-- 필터 & 검색 바 -->
+    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filter-class" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 focus:outline-none">
+          <option value="ALL">전체 학급</option>
+        </select>
+        <select id="filter-type" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 focus:outline-none">
+          <option value="ALL">전체 유형</option>
+          <option value="single">한쪽 줄기와 잎</option>
+          <option value="double">양쪽 줄기와 잎</option>
+        </select>
+      </div>
+      <div class="flex-1 max-w-sm">
+        <input id="filter-search" type="text" placeholder="제목, 작성자, 학급 검색..."
+          class="w-full px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+      </div>
+    </div>
+
+    <!-- 갤러리 그리드 -->
+    <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- ==================== 4. 확대 보기 & 피드백 모달 ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-fade-up">
+      <!-- 모달 상단 -->
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="dm-class" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">1-1반</span>
+          <span id="dm-type-badge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">한쪽</span>
+          <h3 id="dm-title" class="font-title text-lg sm:text-xl text-slate-800">제목</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="dm-download-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">🖼️ 이미지 저장</button>
+          <button id="dm-delete-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-600 text-slate-700 text-xs font-bold transition">🗑️ 삭제</button>
+          <button id="dm-close-btn" type="button" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- 모달 내용 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="dm-plot-container" class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-emerald-200 shadow-xs"></div>
+
+        <!-- 선생님 코멘트 & 스티커 영역 -->
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-title text-base text-amber-900">🌟 칭찬 스티커 & 피드백 남기기</span>
+            <span id="dm-time" class="text-[11px] text-slate-500"></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="dm-sticker-picker">
+            <button data-sticker="🌟 완벽해요!" type="button" class="dm-sticker-btn px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold transition">🌟 완벽해요!</button>
+            <button data-sticker="👍 깔끔하게 정리했어요" type="button" class="dm-sticker-btn px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold transition">👍 깔끔하게 정리했어요</button>
+            <button data-sticker="👀 잎 정렬을 다시 확인해봐요" type="button" class="dm-sticker-btn px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold transition">👀 잎 정렬을 다시 확인해봐요</button>
+            <button data-sticker="💡 좋은 주제예요!" type="button" class="dm-sticker-btn px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold transition">💡 좋은 주제예요!</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="dm-comment-input" type="text" placeholder="선생님이나 친구들의 한 줄 피드백을 입력하세요..."
+              class="flex-1 px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button id="dm-save-feedback" type="button" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition shrink-0">
+              저장하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 토스트 & 확인 모달 ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-fade-up">
+      <h3 id="cm-title" class="font-title text-xl text-slate-800">확인</h3>
+      <p id="cm-msg" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+        <button id="cm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 메인 스크립트 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. Firebase 설정 (GitHub Pages 배포 시 본인 firebaseConfig로 교체 가능)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'stem-leaf-classroom-v1';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    const LOCAL_STORAGE_KEY = 'stem_leaf_submissions_v1';
+    const localChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('stem_leaf_gallery_chan') : null;
+
+    const THEMES = {
+      emerald: { border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', headerBg: 'bg-emerald-50/90', accentText: 'text-emerald-800', line: '#059669' },
+      sky:     { border: 'border-sky-200',     badge: 'bg-sky-100 text-sky-800',         headerBg: 'bg-sky-50/90',     accentText: 'text-sky-800',     line: '#0284C7' },
+      amber:   { border: 'border-amber-200',   badge: 'bg-amber-100 text-amber-800',     headerBg: 'bg-amber-50/90',   accentText: 'text-amber-800',   line: '#D97706' },
+      rose:    { border: 'border-rose-200',    badge: 'bg-rose-100 text-rose-800',       headerBg: 'bg-rose-50/90',    accentText: 'text-rose-800',    line: '#E11D48' },
+      violet:  { border: 'border-violet-200',  badge: 'bg-violet-100 text-violet-800',   headerBg: 'bg-violet-50/90',  accentText: 'text-violet-800',  line: '#7C3AED' },
+    };
+
+    // =========================================================================
+    // 2. 중앙 상태 (Editor State & Gallery State)
+    // =========================================================================
+    let state = {
+      type: 'single', // 'single' | 'double'
+      className: '1-1',
+      author: '1모둠',
+      title: '우리 반 학생들의 수학 점수',
+      unit: '점',
+      legend: '',
+      theme: 'emerald',
+      leftGroupName: '1반 (잎)',
+      rightGroupName: '2반 (잎)',
+      singleLeafHeader: '잎',
+      stemHeader: '줄기',
+      rows: [
+        { id: 'r1', stem: '6', leftLeaves: '', rightLeaves: '2 5 8' },
+        { id: 'r2', stem: '7', leftLeaves: '', rightLeaves: '0 3 4 7 9' },
+        { id: 'r3', stem: '8', leftLeaves: '', rightLeaves: '1 2 2 5 6 8' },
+        { id: 'r4', stem: '9', leftLeaves: '', rightLeaves: '0 4 5' },
+      ]
+    };
+
+    let db = null;
+    let submissions = [];
+    let currentView = 'editor'; // 'editor' | 'gallery'
+    let activeDetailId = null;
+    let selectedSticker = '🌟 완벽해요!';
+
+    // =========================================================================
+    // 3. 유틸리티 함수
+    // =========================================================================
+    function uid(prefix = 'sl') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseLeaves(str) {
+      return String(str || '')
+        .trim()
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(s => s !== '');
+    }
+
+    function buildAutoLegend(st) {
+      if (st.legend && st.legend.trim()) return `(${st.legend.trim()})`;
+      const unit = st.unit ? st.unit.trim() : '';
+      if (st.type === 'single') {
+        const sampleRow = (st.rows || []).find(r => r.stem.trim() !== '' && parseLeaves(r.rightLeaves).length > 0);
+        if (sampleRow) {
+          const s = sampleRow.stem.trim();
+          const l = parseLeaves(sampleRow.rightLeaves)[0];
+          return `(${s} | ${l}는 ${s}${l}${unit})`;
+        }
+        return `(예: 6 | 2는 62${unit})`;
+      } else {
+        const sampleRow = (st.rows || []).find(r =>
+          r.stem.trim() !== '' && (parseLeaves(r.leftLeaves).length > 0 || parseLeaves(r.rightLeaves).length > 0)
+        );
+        if (sampleRow) {
+          const s = sampleRow.stem.trim();
+          const leftArr = parseLeaves(sampleRow.leftLeaves);
+          const rightArr = parseLeaves(sampleRow.rightLeaves);
+          const lLeaf = leftArr.length ? leftArr[leftArr.length - 1] : '2';
+          const rLeaf = rightArr.length ? rightArr[0] : '5';
+          return `(${lLeaf} | ${s} | ${rLeaf}는 왼쪽 ${s}${lLeaf}${unit}, 오른쪽 ${s}${rLeaf}${unit})`;
+        }
+        return `(예: 2 | 1 | 5는 왼쪽 12${unit}, 오른쪽 15${unit})`;
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      const styles = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold animate-fade-up ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2500);
+    }
+
+    let confirmCb = null;
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('cm-title').textContent = title;
+      document.getElementById('cm-msg').textContent = msg;
+      confirmCb = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 4. 편집기 보드 렌더링 (직접 타이핑 가능)
+    // =========================================================================
+    function renderBoardHeaderMeta() {
+      const th = THEMES[state.theme] || THEMES.emerald;
+      const captureArea = document.getElementById('plot-capture-area');
+      captureArea.className = `bg-white rounded-3xl p-5 sm:p-8 border-2 ${th.border} shadow-md transition-colors`;
+
+      const classBadge = document.getElementById('board-class-badge');
+      classBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${th.badge}`;
+      classBadge.textContent = `${state.className || '1-1'}반`;
+
+      document.getElementById('board-unit-badge').textContent = state.unit ? `(단위: ${state.unit})` : '(단위 없음)';
+      document.getElementById('board-title-display').textContent = state.title || '줄기와 잎 그림 제목을 입력하세요';
+      document.getElementById('board-author-display').textContent = `작성자: ${state.author || '이름 미입력'}`;
+      document.getElementById('board-legend-display').textContent = buildAutoLegend(state);
+      document.getElementById('board-mode-label').textContent = state.type === 'single' ? '한쪽 줄기와 잎 그림' : '양쪽 줄기와 잎 그림';
+
+      // 실시간 자료 개수 계산
+      const countBox = document.getElementById('live-count-box');
+      if (state.type === 'single') {
+        const total = state.rows.reduce((sum, r) => sum + parseLeaves(r.rightLeaves).length, 0);
+        const stems = state.rows.filter(r => r.stem.trim() !== '').length;
+        countBox.innerHTML = `
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-2.5">
+            <div class="text-[11px] font-bold text-emerald-700">전체 자료 개수</div>
+            <div class="text-lg font-extrabold text-emerald-950">${total}개</div>
+          </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-100 p-2.5">
+            <div class="text-[11px] font-bold text-sky-700">줄기 개수</div>
+            <div class="text-lg font-extrabold text-sky-950">${stems}줄</div>
+          </div>
+        `;
+      } else {
+        const leftCnt = state.rows.reduce((sum, r) => sum + parseLeaves(r.leftLeaves).length, 0);
+        const rightCnt = state.rows.reduce((sum, r) => sum + parseLeaves(r.rightLeaves).length, 0);
+        countBox.innerHTML = `
+          <div class="rounded-2xl bg-sky-50 border border-sky-100 p-2.5">
+            <div class="text-[11px] font-bold text-sky-700 truncate">${escapeHtml(state.leftGroupName || '왼쪽')}</div>
+            <div class="text-lg font-extrabold text-sky-950">${leftCnt}개</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-2.5">
+            <div class="text-[11px] font-bold text-emerald-700 truncate">${escapeHtml(state.rightGroupName || '오른쪽')}</div>
+            <div class="text-lg font-extrabold text-emerald-950">${rightCnt}개</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderEditorBoard() {
+      renderBoardHeaderMeta();
+      const th = THEMES[state.theme] || THEMES.emerald;
+      const container = document.getElementById('stem-leaf-editor-board');
+
+      if (state.type === 'single') {
+        // 한쪽 줄기와 잎 그림 기본 틀
+        const rowsHtml = state.rows.map((row, idx) => `
+          <tr class="group border-b border-slate-100 last:border-b-0">
+            <td class="w-24 sm:w-28 py-1.5 px-2 text-center" style="border-right: 2.5px solid ${th.line};">
+              <input type="text" data-row-idx="${idx}" data-field="stem" value="${escapeHtml(row.stem)}" placeholder="줄기"
+                class="sl-stem-input w-full py-1.5 px-2 text-center text-lg sm:text-xl font-extrabold text-slate-800" />
+            </td>
+            <td class="py-1.5 px-3">
+              <div class="flex items-center gap-2">
+                <input type="text" data-row-idx="${idx}" data-field="rightLeaves" value="${escapeHtml(row.rightLeaves)}" placeholder="잎 입력 (예: 1 3 5 8)"
+                  class="sl-input flex-1 py-1.5 px-2.5 text-left text-lg sm:text-xl font-semibold text-slate-700" />
+                <button type="button" data-del-row="${idx}" title="행 삭제"
+                  class="opacity-40 group-hover:opacity-100 px-2 py-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500 text-xs font-bold transition">✕</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="${th.headerBg}" style="border-bottom: 2.5px solid ${th.line};">
+                <th class="w-24 sm:w-28 py-2.5 px-2 text-center" style="border-right: 2.5px solid ${th.line};">
+                  <input id="hdr-stem" type="text" value="${escapeHtml(state.stemHeader)}" class="sl-group-input w-full text-center font-extrabold text-sm sm:text-base ${th.accentText} py-0.5" />
+                </th>
+                <th class="py-2.5 px-4 text-left">
+                  <input id="hdr-single-leaf" type="text" value="${escapeHtml(state.singleLeafHeader)}" class="sl-group-input w-40 font-extrabold text-sm sm:text-base ${th.accentText} py-0.5 px-1" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        document.getElementById('hdr-stem').addEventListener('input', (e) => { state.stemHeader = e.target.value; });
+        document.getElementById('hdr-single-leaf').addEventListener('input', (e) => { state.singleLeafHeader = e.target.value; });
+      } else {
+        // 양쪽 줄기와 잎 그림 기본 틀
+        const rowsHtml = state.rows.map((row, idx) => `
+          <tr class="group border-b border-slate-100 last:border-b-0">
+            <td class="w-[41%] py-1.5 px-2 sm:px-3" style="border-right: 2.5px solid ${th.line};">
+              <input type="text" data-row-idx="${idx}" data-field="leftLeaves" value="${escapeHtml(row.leftLeaves)}" placeholder="예: 8 5 2"
+                class="sl-input w-full py-1.5 px-2 text-right text-base sm:text-xl font-semibold text-slate-700" />
+            </td>
+            <td class="w-[18%] py-1.5 px-1.5 text-center bg-slate-50/60" style="border-right: 2.5px solid ${th.line};">
+              <input type="text" data-row-idx="${idx}" data-field="stem" value="${escapeHtml(row.stem)}" placeholder="줄기"
+                class="sl-stem-input w-full py-1.5 px-1 text-center text-base sm:text-xl font-extrabold text-slate-800" />
+            </td>
+            <td class="w-[41%] py-1.5 px-2 sm:px-3">
+              <div class="flex items-center gap-1">
+                <input type="text" data-row-idx="${idx}" data-field="rightLeaves" value="${escapeHtml(row.rightLeaves)}" placeholder="예: 1 4 7"
+                  class="sl-input flex-1 min-w-0 py-1.5 px-2 text-left text-base sm:text-xl font-semibold text-slate-700" />
+                <button type="button" data-del-row="${idx}" title="행 삭제"
+                  class="opacity-40 group-hover:opacity-100 px-1.5 py-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500 text-xs font-bold transition shrink-0">✕</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="w-full border-collapse table-fixed">
+            <thead>
+              <tr class="${th.headerBg}" style="border-bottom: 2.5px solid ${th.line};">
+                <th class="w-[41%] py-2.5 px-3 text-right" style="border-right: 2.5px solid ${th.line};">
+                  <input id="hdr-left-group" type="text" value="${escapeHtml(state.leftGroupName)}" class="sl-group-input w-full text-right font-extrabold text-xs sm:text-base ${th.accentText} py-0.5 px-1" />
+                </th>
+                <th class="w-[18%] py-2.5 px-1 text-center" style="border-right: 2.5px solid ${th.line};">
+                  <input id="hdr-stem" type="text" value="${escapeHtml(state.stemHeader)}" class="sl-group-input w-full text-center font-extrabold text-xs sm:text-base ${th.accentText} py-0.5" />
+                </th>
+                <th class="w-[41%] py-2.5 px-3 text-left">
+                  <input id="hdr-right-group" type="text" value="${escapeHtml(state.rightGroupName)}" class="sl-group-input w-full text-left font-extrabold text-xs sm:text-base ${th.accentText} py-0.5 px-1" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        document.getElementById('hdr-left-group').addEventListener('input', (e) => { state.leftGroupName = e.target.value; renderBoardHeaderMeta(); });
+        document.getElementById('hdr-stem').addEventListener('input', (e) => { state.stemHeader = e.target.value; });
+        document.getElementById('hdr-right-group').addEventListener('input', (e) => { state.rightGroupName = e.target.value; renderBoardHeaderMeta(); });
+      }
+
+      // 각 셀 타이핑 이벤트 바인딩
+      container.querySelectorAll('input[data-row-idx]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(inp.dataset.rowIdx);
+          const field = inp.dataset.field;
+          if (state.rows[idx]) {
+            state.rows[idx][field] = e.target.value;
+            renderBoardHeaderMeta();
+          }
+        });
+
+        // Enter 키로 같은 열 다음 행 이동 (마지막 행이면 새 행 자동 추가)
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const idx = Number(inp.dataset.rowIdx);
+            const field = inp.dataset.field;
+            if (idx === state.rows.length - 1) {
+              addStemRow();
+            }
+            requestAnimationFrame(() => {
+              const nextInp = container.querySelector(`input[data-row-idx="${idx + 1}"][data-field="${field}"]`);
+              if (nextInp) nextInp.focus();
+            });
+          }
+        });
+      });
+
+      // 행 삭제 버튼
+      container.querySelectorAll('button[data-del-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.rows.length <= 1) {
+            showToast('최소 1개의 줄기 행은 있어야 합니다.', 'warn');
+            return;
+          }
+          state.rows.splice(Number(btn.dataset.delRow), 1);
+          renderEditorBoard();
+        });
+      });
+    }
+
+    function addStemRow() {
+      const lastStem = state.rows.length ? Number(state.rows[state.rows.length - 1].stem) : NaN;
+      const nextStem = !Number.isNaN(lastStem) && state.rows[state.rows.length - 1].stem.trim() !== '' ? String(lastStem + 1) : '';
+      state.rows.push({ id: uid('r'), stem: nextStem, leftLeaves: '', rightLeaves: '' });
+      renderEditorBoard();
+    }
+
+    function sortLeavesInState() {
+      state.rows.forEach(r => {
+        // 오른쪽 잎: 줄기에서 멀어질수록 커지도록 오름차순
+        const rArr = parseLeaves(r.rightLeaves).sort((a, b) => Number(a) - Number(b));
+        r.rightLeaves = rArr.join(' ');
+
+        // 왼쪽 잎(양쪽 그림): 가운데 줄기에 가까운 쪽이 작은 수이므로 화면 좌->우 기준 내림차순
+        if (state.type === 'double') {
+          const lArr = parseLeaves(r.leftLeaves).sort((a, b) => Number(b) - Number(a));
+          r.leftLeaves = lArr.join(' ');
+        }
+      });
+      renderEditorBoard();
+      showToast('교과서 기준(줄기에서 가까운 쪽부터 작은 수)으로 잎을 정렬했어요!', 'success');
+    }
+
+    function sortStemsInState() {
+      state.rows.sort((a, b) => {
+        const na = Number(a.stem), nb = Number(b.stem);
+        if (Number.isNaN(na) && Number.isNaN(nb)) return 0;
+        if (Number.isNaN(na)) return 1;
+        if (Number.isNaN(nb)) return -1;
+        return na - nb;
+      });
+      renderEditorBoard();
+      showToast('줄기를 작은 수부터 오름차순으로 정렬했어요!', 'success');
+    }
+
+    function syncControlInputsFromState() {
+      document.getElementById('input-class-name').value = state.className;
+      document.getElementById('input-author').value = state.author;
+      document.getElementById('input-title').value = state.title;
+      document.getElementById('input-unit').value = state.unit;
+      document.getElementById('input-legend').value = state.legend;
+
+      const sBtn = document.getElementById('btn-type-single');
+      const dBtn = document.getElementById('btn-type-double');
+      if (state.type === 'single') {
+        sBtn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-emerald-100 text-emerald-800 border-2 border-emerald-400 flex items-center gap-1.5';
+        dBtn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 border-2 border-transparent hover:bg-slate-200 flex items-center gap-1.5';
+      } else {
+        dBtn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-sky-100 text-sky-800 border-2 border-sky-400 flex items-center gap-1.5';
+        sBtn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 border-2 border-transparent hover:bg-slate-200 flex items-center gap-1.5';
+      }
+
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        const active = dot.dataset.theme === state.theme;
+        dot.classList.toggle('border-slate-800', active);
+        dot.classList.toggle('border-transparent', !active);
+        dot.classList.toggle('scale-110', active);
+      });
+    }
+
+    // =========================================================================
+    // 5. 읽기 전용 줄기와 잎 그림 HTML 빌더 (갤러리 카드 & 확대 모달 공용)
+    // =========================================================================
+    function buildReadOnlyPlotHTML(item, compact = false) {
+      const th = THEMES[item.theme] || THEMES.emerald;
+      const rows = (item.rows || []).filter(r => r.stem.trim() !== '' || r.leftLeaves.trim() !== '' || r.rightLeaves.trim() !== '');
+      const textSz = compact ? 'text-xs' : 'text-lg sm:text-xl';
+      const headSz = compact ? 'text-[11px]' : 'text-sm sm:text-base';
+      const padY = compact ? 'py-1' : 'py-2';
+
+      let tableHtml = '';
+      if (item.type === 'single') {
+        const trs = rows.map(r => `
+          <tr class="border-b border-slate-100 last:border-b-0">
+            <td class="w-16 sm:w-20 ${padY} px-2 text-center font-extrabold text-slate-800 ${textSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(r.stem)}</td>
+            <td class="${padY} px-3 text-left font-semibold text-slate-700 leaf-display ${textSz}">${escapeHtml(parseLeaves(r.rightLeaves).join(' '))}</td>
+          </tr>
+        `).join('');
+        tableHtml = `
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="${th.headerBg}" style="border-bottom: 2px solid ${th.line};">
+                <th class="w-16 sm:w-20 py-1.5 px-2 text-center font-extrabold ${th.accentText} ${headSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(item.stemHeader || '줄기')}</th>
+                <th class="py-1.5 px-3 text-left font-extrabold ${th.accentText} ${headSz}">${escapeHtml(item.singleLeafHeader || '잎')}</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+          </table>
+        `;
+      } else {
+        const trs = rows.map(r => `
+          <tr class="border-b border-slate-100 last:border-b-0">
+            <td class="w-[41%] ${padY} px-2 text-right font-semibold text-slate-700 leaf-display ${textSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(parseLeaves(r.leftLeaves).join(' '))}</td>
+            <td class="w-[18%] ${padY} px-1 text-center font-extrabold text-slate-800 bg-slate-50/70 ${textSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(r.stem)}</td>
+            <td class="w-[41%] ${padY} px-2 text-left font-semibold text-slate-700 leaf-display ${textSz}">${escapeHtml(parseLeaves(r.rightLeaves).join(' '))}</td>
+          </tr>
+        `).join('');
+        tableHtml = `
+          <table class="w-full border-collapse table-fixed">
+            <thead>
+              <tr class="${th.headerBg}" style="border-bottom: 2px solid ${th.line};">
+                <th class="w-[41%] py-1.5 px-2 text-right font-extrabold ${th.accentText} ${headSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(item.leftGroupName || '왼쪽')}</th>
+                <th class="w-[18%] py-1.5 px-1 text-center font-extrabold ${th.accentText} ${headSz}" style="border-right: 2px solid ${th.line};">${escapeHtml(item.stemHeader || '줄기')}</th>
+                <th class="w-[41%] py-1.5 px-2 text-left font-extrabold ${th.accentText} ${headSz}">${escapeHtml(item.rightGroupName || '오른쪽')}</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+          </table>
+        `;
+      }
+
+      if (compact) {
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
+              <span>${item.unit ? `단위: ${escapeHtml(item.unit)}` : ''}</span>
+              <span class="truncate max-w-[65%]">${escapeHtml(buildAutoLegend(item))}</span>
+            </div>
+            ${tableHtml}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>작성자: ${escapeHtml(item.author || '익명')}</span>
+              <span>${item.unit ? `(단위: ${escapeHtml(item.unit)})` : ''}</span>
+            </div>
+            <h2 class="font-title text-2xl sm:text-3xl text-center text-slate-800">${escapeHtml(item.title || '제목 없음')}</h2>
+            <div class="text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${escapeHtml(buildAutoLegend(item))}</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">${tableHtml}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 제출 & 모아보기 갤러리 (Firebase + LocalStorage 폴백)
+    // =========================================================================
+    function loadLocalSubmissions() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        submissions = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        submissions = [];
+      }
+      updateGalleryCountBadge();
+    }
+
+    function saveLocalSubmissions() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(submissions));
+        if (localChannel) localChannel.postMessage({ type: 'refresh' });
+      } catch (_) {}
+      updateGalleryCountBadge();
+    }
+
+    function updateGalleryCountBadge() {
+      document.getElementById('nav-gallery-count').textContent = submissions.length;
+    }
+
+    async function submitCurrentPlot() {
+      const hasData = state.rows.some(r => r.stem.trim() !== '' && (r.leftLeaves.trim() !== '' || r.rightLeaves.trim() !== ''));
+      if (!hasData) {
+        showToast('줄기와 잎을 하나 이상 입력한 뒤 제출해 주세요!', 'warn');
+        return;
+      }
+
+      const id = uid('sub');
+      const payload = {
+        id,
+        type: state.type,
+        className: (state.className || '1-1').trim(),
+        author: (state.author || '익명 학생').trim(),
+        title: (state.title || '줄기와 잎 그림').trim(),
+        unit: (state.unit || '').trim(),
+        legend: (state.legend || '').trim(),
+        theme: state.theme,
+        leftGroupName: state.leftGroupName,
+        rightGroupName: state.rightGroupName,
+        singleLeafHeader: state.singleLeafHeader,
+        stemHeader: state.stemHeader,
+        rows: JSON.parse(JSON.stringify(state.rows)),
+        submittedAt: Date.now(),
+        sticker: '',
+        comment: ''
+      };
+
+      if (db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'stem_leaf_submissions', id), payload);
+          showToast('줄기와 잎 그림이 성공적으로 제출되었습니다!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('제출 중 오류가 발생했습니다.', 'error');
+        }
+      } else {
+        submissions.unshift(payload);
+        saveLocalSubmissions();
+        if (currentView === 'gallery') renderGallery();
+        showToast('줄기와 잎 그림이 제출되었습니다! 모아보기 탭에서 확인해 보세요.', 'success');
+      }
+    }
+
+    async function seedSampleSubmissions() {
+      const samples = [
+        {
+          id: 'sample_sl_1',
+          type: 'single',
+          className: '1-1',
+          author: '김서연',
+          title: '우리 반 학생들의 수학 수행평가 점수',
+          unit: '점',
+          legend: '',
+          theme: 'emerald',
+          singleLeafHeader: '잎',
+          stemHeader: '줄기',
+          rows: [
+            { id: 's1', stem: '6', leftLeaves: '', rightLeaves: '3 5 8' },
+            { id: 's2', stem: '7', leftLeaves: '', rightLeaves: '1 2 4 6 8 9' },
+            { id: 's3', stem: '8', leftLeaves: '', rightLeaves: '0 2 5 5 7' },
+            { id: 's4', stem: '9', leftLeaves: '', rightLeaves: '1 4 8' },
+          ],
+          submittedAt: Date.now() - 180000,
+          sticker: '🌟 완벽해요!',
+          comment: '잎을 빠짐없이 크기순으로 아주 깔끔하게 정리했어요!'
+        },
+        {
+          id: 'sample_sl_2',
+          type: 'double',
+          className: '1-1',
+          author: '이준호 · 박민지',
+          title: '1반 vs 2반 1분 윗몸일으키기 횟수',
+          unit: '회',
+          legend: '',
+          theme: 'sky',
+          leftGroupName: '1반 (잎)',
+          rightGroupName: '2반 (잎)',
+          stemHeader: '줄기',
+          rows: [
+            { id: 'd1', stem: '2', leftLeaves: '9 7 4', rightLeaves: '5 8' },
+            { id: 'd2', stem: '3', leftLeaves: '8 6 5 2 0', rightLeaves: '1 3 4 7 9' },
+            { id: 'd3', stem: '4', leftLeaves: '7 5 2 1', rightLeaves: '0 2 5 6 8 9' },
+            { id: 'd4', stem: '5', leftLeaves: '3 1', rightLeaves: '0 2 4' },
+          ],
+          submittedAt: Date.now() - 120000,
+          sticker: '👍 깔끔하게 정리했어요',
+          comment: '양쪽 분포를 한눈에 비교하기 좋네요!'
+        },
+        {
+          id: 'sample_sl_3',
+          type: 'single',
+          className: '1-2',
+          author: '최유진',
+          title: '우리 모둠 일주일 독서 시간',
+          unit: '분',
+          legend: '',
+          theme: 'amber',
+          singleLeafHeader: '잎',
+          stemHeader: '줄기',
+          rows: [
+            { id: 'a1', stem: '1', leftLeaves: '', rightLeaves: '5 8' },
+            { id: 'a2', stem: '2', leftLeaves: '', rightLeaves: '0 2 5 5 9' },
+            { id: 'a3', stem: '3', leftLeaves: '', rightLeaves: '0 4 6 8' },
+            { id: 'a4', stem: '4', leftLeaves: '', rightLeaves: '2 5' },
+          ],
+          submittedAt: Date.now() - 60000,
+          sticker: '',
+          comment: ''
+        }
+      ];
+
+      for (const s of samples) {
+        if (db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'stem_leaf_submissions', s.id), s, { merge: true });
+        } else {
+          const idx = submissions.findIndex(x => x.id === s.id);
+          if (idx >= 0) submissions[idx] = s;
+          else submissions.unshift(s);
+        }
+      }
+      if (!db) {
+        saveLocalSubmissions();
+        renderGallery();
+      }
+      showToast('예시 제출 작품 3개가 채워졌습니다!', 'success');
+    }
+
+    function renderGallery() {
+      const classSelect = document.getElementById('filter-class');
+      const prevClass = classSelect.value || 'ALL';
+      const classes = [...new Set(submissions.map(s => s.className || '1-1'))].sort();
+      classSelect.innerHTML = `<option value="ALL">전체 학급 (${submissions.length})</option>` +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}반</option>`).join('');
+      classSelect.value = classes.includes(prevClass) ? prevClass : 'ALL';
+
+      const typeVal = document.getElementById('filter-type').value;
+      const query = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+
+      const filtered = submissions.filter(item => {
+        if (classSelect.value !== 'ALL' && item.className !== classSelect.value) return false;
+        if (typeVal !== 'ALL' && item.type !== typeVal) return false;
+        if (query) {
+          const hay = `${item.title} ${item.author} ${item.className} ${item.unit}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('gallery-total-badge').textContent = `제출 ${filtered.length}건`;
+      const grid = document.getElementById('gallery-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-2">
+            <div class="text-4xl">🌿</div>
+            <div class="font-title text-xl text-slate-700">아직 제출된 줄기와 잎 그림이 없어요</div>
+            <p class="text-xs text-slate-500"><b>[✏️ 줄기와 잎 그리기]</b>에서 작성 후 제출하거나, 상단의 <b>[✨ 예시 제출물 3개 채우기]</b>를 눌러보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const th = THEMES[item.theme] || THEMES.emerald;
+        const dt = new Date(item.submittedAt || Date.now()).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        const typeText = item.type === 'single' ? '한쪽' : '양쪽';
+        const typeCls = item.type === 'single' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700';
+
+        return `
+          <div data-open-id="${item.id}" class="group cursor-pointer bg-white rounded-3xl border-2 ${th.border} shadow-xs hover:shadow-lg hover:-translate-y-1 transition overflow-hidden flex flex-col">
+            <!-- 카드 헤더 -->
+            <div class="px-4 pt-4 pb-2 flex items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full ${th.badge}">${escapeHtml(item.className)}반</span>
+                  <span class="px-2 py-0.5 rounded-full ${typeCls}">${typeText}</span>
+                  <span class="text-slate-400 font-normal">${dt}</span>
+                </div>
+                <h3 class="font-title text-lg text-slate-800 truncate group-hover:text-emerald-600 transition">${escapeHtml(item.title)}</h3>
+                <div class="text-xs text-slate-500 font-semibold">${escapeHtml(item.author)}</div>
+              </div>
+              ${item.sticker ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">${escapeHtml(item.sticker)}</span>` : ''}
+            </div>
+
+            <!-- 미니 줄기와 잎 그림 미리보기 -->
+            <div class="px-4 py-3 flex-1 bg-slate-50/50 border-y border-slate-100">
+              ${buildReadOnlyPlotHTML(item, true)}
+            </div>
+
+            <!-- 하단 피드백 -->
+            <div class="px-4 py-2.5 flex items-center justify-between text-[11px]">
+              ${item.comment
+                ? `<span class="text-amber-900 font-semibold truncate">💬 ${escapeHtml(item.comment)}</span>`
+                : `<span class="text-slate-400">클릭해서 크게 보기 & 피드백 남기기</span>`
+              }
+              <span class="text-emerald-600 font-bold shrink-0 ml-2">확대 →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-id]').forEach(card => {
+        card.addEventListener('click', () => openDetailModal(card.dataset.openId));
+      });
+    }
+
+    function openDetailModal(id) {
+      const item = submissions.find(x => x.id === id);
+      if (!item) return;
+      activeDetailId = id;
+      selectedSticker = item.sticker || '🌟 완벽해요!';
+
+      const th = THEMES[item.theme] || THEMES.emerald;
+      document.getElementById('dm-class').textContent = `${item.className}반`;
+      document.getElementById('dm-type-badge').textContent = item.type === 'single' ? '한쪽 줄기와 잎' : '양쪽 줄기와 잎';
+      document.getElementById('dm-title').textContent = item.title;
+      document.getElementById('dm-time').textContent = `제출 시각: ${new Date(item.submittedAt || Date.now()).toLocaleString('ko-KR')}`;
+      document.getElementById('dm-comment-input').value = item.comment || '';
+
+      const plotBox = document.getElementById('dm-plot-container');
+      plotBox.className = `bg-white rounded-3xl p-5 sm:p-7 border-2 ${th.border} shadow-xs`;
+      plotBox.innerHTML = buildReadOnlyPlotHTML(item, false);
+
+      document.querySelectorAll('.dm-sticker-btn').forEach(btn => {
+        const active = btn.dataset.sticker === selectedSticker;
+        btn.classList.toggle('border-amber-500', active);
+        btn.classList.toggle('bg-amber-100', active);
+        btn.classList.toggle('border-slate-200', !active);
+      });
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    async function downloadElementAsPNG(el, fileName) {
+      if (!el || !window.html2canvas) return;
+      try {
+        const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF', useCORS: true });
+        const link = document.createElement('a');
+        link.download = `${(fileName || '줄기와잎그림').replace(/[\\/:*?"<>|]/g, '_')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('이미지로 저장되었습니다!', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('이미지 저장 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 7. 뷰 전환 & 이벤트 바인딩
+    // =========================================================================
+    function switchView(view) {
+      currentView = view;
+      const isEditor = view === 'editor';
+      document.getElementById('view-editor').classList.toggle('hidden', !isEditor);
+      document.getElementById('view-gallery').classList.toggle('hidden', isEditor);
+
+      const eBtn = document.getElementById('nav-btn-editor');
+      const gBtn = document.getElementById('nav-btn-gallery');
+      if (isEditor) {
+        eBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5';
+        gBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+      } else {
+        gBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5';
+        eBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        renderGallery();
+      }
+    }
+
+    function bindEvents() {
+      // 탭 전환
+      document.getElementById('nav-btn-editor').addEventListener('click', () => switchView('editor'));
+      document.getElementById('nav-btn-gallery').addEventListener('click', () => switchView('gallery'));
+      document.getElementById('btn-back-editor').addEventListener('click', () => switchView('editor'));
+
+      // 한쪽 / 양쪽 전환
+      document.getElementById('btn-type-single').addEventListener('click', () => {
+        state.type = 'single';
+        syncControlInputsFromState();
+        renderEditorBoard();
+      });
+      document.getElementById('btn-type-double').addEventListener('click', () => {
+        state.type = 'double';
+        syncControlInputsFromState();
+        renderEditorBoard();
+      });
+
+      // 프리셋 불러오기
+      document.getElementById('btn-preset-single').addEventListener('click', () => {
+        state.type = 'single';
+        state.title = '우리 반 학생들의 수학 점수';
+        state.unit = '점';
+        state.legend = '';
+        state.theme = 'emerald';
+        state.singleLeafHeader = '잎';
+        state.stemHeader = '줄기';
+        state.rows = [
+          { id: uid('r'), stem: '6', leftLeaves: '', rightLeaves: '2 5 8' },
+          { id: uid('r'), stem: '7', leftLeaves: '', rightLeaves: '0 3 4 7 9' },
+          { id: uid('r'), stem: '8', leftLeaves: '', rightLeaves: '1 2 2 5 6 8' },
+          { id: uid('r'), stem: '9', leftLeaves: '', rightLeaves: '0 4 5' },
+        ];
+        syncControlInputsFromState();
+        renderEditorBoard();
+        showToast('한쪽 줄기와 잎 그림 예시를 불러왔어요!', 'success');
+      });
+
+      document.getElementById('btn-preset-double').addEventListener('click', () => {
+        state.type = 'double';
+        state.title = '1반 vs 2반 턱걸이 기록 비교';
+        state.unit = '회';
+        state.legend = '';
+        state.theme = 'sky';
+        state.leftGroupName = '1반 (잎)';
+        state.rightGroupName = '2반 (잎)';
+        state.stemHeader = '줄기';
+        state.rows = [
+          { id: uid('r'), stem: '0', leftLeaves: '9 7 5', rightLeaves: '6 8 9' },
+          { id: uid('r'), stem: '1', leftLeaves: '8 6 4 2 0', rightLeaves: '1 2 5 7 8' },
+          { id: uid('r'), stem: '2', leftLeaves: '5 3 1', rightLeaves: '0 3 4 6' },
+        ];
+        syncControlInputsFromState();
+        renderEditorBoard();
+        showToast('양쪽 줄기와 잎 그림 예시를 불러왔어요!', 'success');
+      });
+
+      // 비우기
+      document.getElementById('btn-reset-editor').addEventListener('click', () => {
+        openConfirm('내용 비우기', '현재 입력된 줄기와 잎 내용을 모두 비우고 빈 기본 틀로 만들까요?', () => {
+          state.title = '';
+          state.unit = '';
+          state.legend = '';
+          state.rows = [
+            { id: uid('r'), stem: '', leftLeaves: '', rightLeaves: '' },
+            { id: uid('r'), stem: '', leftLeaves: '', rightLeaves: '' },
+            { id: uid('r'), stem: '', leftLeaves: '', rightLeaves: '' },
+            { id: uid('r'), stem: '', leftLeaves: '', rightLeaves: '' },
+          ];
+          syncControlInputsFromState();
+          renderEditorBoard();
+          showToast('빈 기본 틀로 초기화되었습니다.', 'info');
+        });
+      });
+
+      // 기본 정보 입력
+      document.getElementById('input-class-name').addEventListener('input', (e) => { state.className = e.target.value; renderBoardHeaderMeta(); });
+      document.getElementById('input-author').addEventListener('input', (e) => { state.author = e.target.value; renderBoardHeaderMeta(); });
+      document.getElementById('input-title').addEventListener('input', (e) => { state.title = e.target.value; renderBoardHeaderMeta(); });
+      document.getElementById('input-unit').addEventListener('input', (e) => { state.unit = e.target.value; renderBoardHeaderMeta(); });
+      document.getElementById('input-legend').addEventListener('input', (e) => { state.legend = e.target.value; renderBoardHeaderMeta(); });
+
+      // 테마 선택
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          state.theme = dot.dataset.theme;
+          syncControlInputsFromState();
+          renderEditorBoard();
+        });
+      });
+
+      // 편집 도구
+      document.getElementById('btn-add-row').addEventListener('click', addStemRow);
+      document.getElementById('btn-sort-leaves').addEventListener('click', sortLeavesInState);
+      document.getElementById('btn-sort-stems').addEventListener('click', sortStemsInState);
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        downloadElementAsPNG(document.getElementById('plot-capture-area'), state.title || '줄기와잎그림');
+      });
+
+      // 제출하기
+      document.getElementById('btn-header-submit').addEventListener('click', submitCurrentPlot);
+      document.getElementById('btn-main-submit').addEventListener('click', submitCurrentPlot);
+
+      // 갤러리 필터 & 예시 채우기
+      document.getElementById('btn-seed-samples').addEventListener('click', seedSampleSubmissions);
+      document.getElementById('filter-class').addEventListener('change', renderGallery);
+      document.getElementById('filter-type').addEventListener('change', renderGallery);
+      document.getElementById('filter-search').addEventListener('input', renderGallery);
+
+      // 상세 모달 이벤트
+      document.getElementById('dm-close-btn').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+      });
+      document.querySelectorAll('.dm-sticker-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSticker = btn.dataset.sticker;
+          document.querySelectorAll('.dm-sticker-btn').forEach(b => {
+            const active = b.dataset.sticker === selectedSticker;
+            b.classList.toggle('border-amber-500', active);
+            b.classList.toggle('bg-amber-100', active);
+            b.classList.toggle('border-slate-200', !active);
+          });
+        });
+      });
+
+      document.getElementById('dm-save-feedback').addEventListener('click', async () => {
+        const item = submissions.find(x => x.id === activeDetailId);
+        if (!item) return;
+        const comment = document.getElementById('dm-comment-input').value.trim();
+        item.sticker = selectedSticker;
+        item.comment = comment;
+
+        if (db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'stem_leaf_submissions', item.id), {
+            sticker: item.sticker,
+            comment: item.comment
+          }, { merge: true });
+        } else {
+          saveLocalSubmissions();
+          renderGallery();
+        }
+        showToast('피드백이 저장되었습니다!', 'success');
+      });
+
+      document.getElementById('dm-download-btn').addEventListener('click', () => {
+        const item = submissions.find(x => x.id === activeDetailId);
+        downloadElementAsPNG(document.getElementById('dm-plot-container'), item ? `${item.className}_${item.author}_${item.title}` : '줄기와잎그림');
+      });
+
+      document.getElementById('dm-delete-btn').addEventListener('click', () => {
+        const item = submissions.find(x => x.id === activeDetailId);
+        if (!item) return;
+        openConfirm('제출물 삭제', `[${item.title}] 작품을 모아보기에서 삭제할까요?`, async () => {
+          if (db) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'stem_leaf_submissions', item.id));
+          } else {
+            submissions = submissions.filter(x => x.id !== item.id);
+            saveLocalSubmissions();
+            renderGallery();
+          }
+          document.getElementById('detail-modal').classList.add('hidden');
+          showToast('작품이 삭제되었습니다.', 'info');
+        });
+      });
+
+      // 확인 모달
+      document.getElementById('cm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('cm-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (typeof confirmCb === 'function') confirmCb();
+      });
+
+      // 로컬 탭 간 실시간 반영
+      if (localChannel) {
+        localChannel.onmessage = () => {
+          loadLocalSubmissions();
+          if (currentView === 'gallery') renderGallery();
+        };
+      }
+    }
+
+    // =========================================================================
+    // 8. 앱 초기화
+    // =========================================================================
+    async function init() {
+      bindEvents();
+      syncControlInputsFromState();
+      renderEditorBoard();
+
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          if (initialAuthToken) await signInWithCustomToken(auth, initialAuthToken);
+          else await signInAnonymously(auth);
+          db = getFirestore(app);
+
+          document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+          document.getElementById('sync-label').textContent = '실시간 클라우드 연동';
+
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'stem_leaf_submissions');
+          onSnapshot(colRef, (snap) => {
+            submissions = snap.docs.map(d => d.data()).sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+            updateGalleryCountBadge();
+            if (currentView === 'gallery') renderGallery();
+          });
+        } catch (err) {
+          console.warn('Firebase fallback to local:', err);
+          db = null;
+          loadLocalSubmissions();
+        }
+      } else {
+        loadLocalSubmissions();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
